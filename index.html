@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulario de pacientes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE clínica y cálida: mucho aire, pocas tintas, vocabulario de paciente
+   IDEA la hoja de admisión de un consultorio editorial, en el celular
+   PICTURE el propio formulario, una columna tranquila; contorno de pera en línea fina
+   COLOUR marfil de fondo, tinta, vino para acciones, bosque para lo confirmado, lino en paneles
+   TYPE Fraunces títulos + Instrument Sans texto
+   LAYOUT una columna de 640px; en el teléfono la barra Atrás/Siguiente queda fija abajo */
+:root{color-scheme:light dark;--bg:light-dark(#FAF7F2,#1C1A19);--ink:light-dark(#1C1A19,#F2EDE4);--soft:light-dark(#5E5853,#B5ADA4);--panel:light-dark(#EFE9DA,#272422);--card:light-dark(#FFFFFF,#22201E);--vino:light-dark(#4E1A3D,#D9A3C4);--onv:light-dark(#FAF7F2,#1C1A19);--bosque:light-dark(#1E3328,#A9C2AE);--salvia:light-dark(#6B7A5A,#9DAA8B);--line:light-dark(#DCD3C2,#3B3734);--err:light-dark(#9B2C2C,#F0A3A3)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16.5px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:680px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,18px) 120px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.who{margin:0 0 10px;color:var(--salvia);font-weight:500;font-size:15px}
+h1{font:600 clamp(32px,6.4vw,46px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0;text-wrap:balance;color:var(--vino)}
+h2{font:600 26px/1.15 Fraunces,Georgia,serif;letter-spacing:-.01em;margin:0 0 6px;color:var(--ink)}
+.lead{margin:12px 0 0;color:var(--soft);max-width:54ch}
+.art{width:104px;height:120px;color:var(--vino)}
+.prog{margin:26px 0 8px;display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+.bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--vino);transition:width .35s ease}
+.step{padding-top:28px}
+.intro{margin:0 0 8px;color:var(--soft)}
+.q{border:0;margin:0;padding:22px 0;border-bottom:1px solid var(--line)}
+.q:last-child{border-bottom:0}
+.q legend,.q>label.lb{display:block;float:left;width:100%;font-weight:600;font-size:17px;line-height:1.35;margin-bottom:12px;padding:0}
+.q legend+*,.q .lb+*{clear:both}
+.q small{font-weight:400;color:var(--soft);font-size:14px}
+.hint{clear:both;margin:-6px 0 12px;font-size:14.5px;color:var(--soft)}
+.q.err legend,.q.err .lb{color:var(--err)}
+.q.err::after{content:"Te falta responder esto";display:block;margin-top:10px;color:var(--err);font-size:14px}
+input[type=text],input[type=number],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:48px}
+textarea{min-height:92px;resize:vertical}
+input:focus-visible,textarea:focus-visible{outline:2px solid var(--vino);outline-offset:1px;border-color:transparent}
+.unit{display:flex;align-items:center;gap:10px;max-width:220px}
+.unit span{color:var(--soft);white-space:nowrap}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.pair label{display:block;font-size:14.5px;color:var(--soft);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;cursor:pointer}
+.chip input,.seg input,.bri input,.consent input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);line-height:1.3;transition:background .15s,border-color .15s}
+.chip:hover span{border-color:var(--vino)}
+.chip input:checked+span{background:var(--vino);border-color:var(--vino);color:var(--onv)}
+.chip input:focus-visible+span,.seg input:focus-visible+span,.bri input:focus-visible+span,.consent input:focus-visible+span::before{outline:2px solid var(--vino);outline-offset:2px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:10px 0;border-top:1px dashed var(--line)}
+.srow:first-of-type{border-top:0}
+.seg{display:inline-grid;grid-template-columns:repeat(4,auto);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg label{position:relative;cursor:pointer}
+.seg span{display:block;padding:10px 12px;min-height:44px;font-size:14.5px;border-left:1px solid var(--line);white-space:nowrap}
+.seg label:first-child span{border-left:0}
+.seg input:checked+span{background:var(--vino);color:var(--onv)}
+.bri{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bri label{position:relative;cursor:pointer}
+.bri label>span{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;height:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14.5px;line-height:1.3}
+.bri svg{width:64px;height:32px;color:var(--bosque)}
+.bri b{display:block;font-weight:600}
+.bri label>input:checked+span{border-color:var(--vino);box-shadow:inset 0 0 0 1px var(--vino);background:color-mix(in srgb,var(--vino) 8%,var(--card))}
+.consent{position:relative;display:block;cursor:pointer}
+.consent span{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;line-height:1.5}
+.consent span::before{content:"";width:24px;height:24px;border:1.5px solid var(--vino);border-radius:6px;background:var(--card);margin-top:1px}
+.consent input:checked+span::before{background:var(--vino) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23FAF7F2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.note{background:var(--panel);border-radius:12px;padding:14px 16px;font-size:14.5px;color:var(--soft);margin-top:14px}
+.nav{position:sticky;bottom:0;display:flex;gap:10px;justify-content:space-between;padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));margin-top:16px;background:linear-gradient(transparent,var(--bg) 22%)}
+.btn{font:inherit;font-weight:600;min-height:48px;padding:12px 22px;border-radius:999px;border:1px solid var(--vino);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.btn.p{background:var(--vino);color:var(--onv)}
+.btn.g{background:transparent;color:var(--vino)}
+.btn.w{background:#1F6B45;border-color:#1F6B45;color:#fff}
+.btn:focus-visible{outline:2px solid var(--vino);outline-offset:3px}
+.nav .btn.p{flex:1;max-width:280px;margin-left:auto}
+.pick{display:grid;gap:14px;margin-top:28px}
+.pick a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:22px 22px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;transition:border-color .15s}
+.pick a:hover,.pick a:focus-visible{border-color:var(--vino);outline:none}
+.pick b{font:600 22px/1.2 Fraunces,Georgia,serif;color:var(--vino)}
+.pick small{grid-column:1;color:var(--soft);font-size:15px}
+.pick i{grid-row:1/3;grid-column:2;font-style:normal;color:var(--vino);font-size:22px}
+pre.msg{white-space:pre-wrap;overflow-wrap:anywhere;font:14.5px/1.5 "Instrument Sans",system-ui,sans-serif;background:var(--panel);border-radius:12px;padding:16px;max-height:340px;overflow:auto;margin:16px 0}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.ok{color:var(--bosque);font-weight:600}
+footer{margin-top:40px;font-size:13.5px;color:var(--soft)}
+@media(max-width:600px){.art{width:72px;height:84px}.srow{grid-template-columns:minmax(0,1fr)}.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.seg span{padding:10px 4px;text-align:center;font-size:14px;white-space:normal}.acts .btn{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div>
+      <p class="who">Danna Bribiesca · Nutrióloga</p>
+      <h1 id="title">Antes de tu consulta</h1>
+      <p class="lead" id="lead">Cuéntame un poco de ti para aprovechar mejor nuestro tiempo juntos.</p>
+    </div>
+    <svg class="art" viewBox="0 0 104 120" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M52 30c-9 0-13 9-13 19 0 7-12 16-12 33 0 17 11 28 25 28s25-11 25-28c0-17-12-26-12-33 0-10-4-19-13-19z"/>
+      <path d="M52 30c0-6 1-12 4-17"/>
+      <path d="M56 16c8-8 20-9 27-5-5 9-16 13-27 5z"/>
+      <path d="M58 15c7-2 14-3 22-3"/>
+      <path d="M40 74c-2 7-1 15 4 21" opacity=".55"/>
+    </svg>
+  </header>
+  <div id="app"></div>
+  <footer>Tus respuestas no se guardan en internet: solo se envían cuando tú tocas “Enviar por WhatsApp”.</footer>
+</main>
+<script>
+{
+// Número de WhatsApp de Danna con lada de país, solo dígitos (ej. 5213312345678). Vacío = el paciente elige el chat.
+const WA = '';
+
+const SCALE = ['Nunca','A veces','Seguido','Diario'];
+const SINT = ['Inflamación o panza hinchada','Gases','Dolor o cólicos','Agruras o reflujo','Estreñimiento','Diarrea'];
+const BRISTOL = [
+  ['Bolitas duras y separadas','<circle cx="12" cy="17" r="5"/><circle cx="26" cy="14" r="5"/><circle cx="40" cy="18" r="5"/><circle cx="53" cy="15" r="5"/>'],
+  ['Salchicha dura, con grumos','<path d="M8 16a7 7 0 0 1 12-5 7 7 0 0 1 12 0 7 7 0 0 1 12 0 7 7 0 0 1 12 5 7 7 0 0 1-12 5 7 7 0 0 1-12 0 7 7 0 0 1-12 0 7 7 0 0 1-12-5z"/>'],
+  ['Salchicha con grietas','<rect x="6" y="10" width="52" height="13" rx="6.5"/><path d="M20 10v4M32 10v3M44 10v4M26 23v-3M38 23v-3"/>'],
+  ['Lisa y suave, como plátano','<path d="M8 20c10-9 38-9 48 0"/><path d="M8 20c2 4 6 4 8 2 10-5 22-5 32 0 2 2 6 2 8-2"/>'],
+  ['Pedacitos suaves, bordes definidos','<ellipse cx="14" cy="17" rx="8" ry="5.5"/><ellipse cx="32" cy="15" rx="8" ry="5.5"/><ellipse cx="50" cy="18" rx="8" ry="5.5"/>'],
+  ['Pastosa, deshecha','<path d="M8 22c1-6 5-8 8-4 2-6 7-6 9-1 2-5 7-5 9 0 3-5 8-5 9 1 3-4 8-2 7 4z"/><circle cx="58" cy="12" r="1.5"/>'],
+  ['Líquida, sin pedazos','<path d="M6 20c6-6 12-1 18-3s12-4 18-1 12 0 16 4c-14 5-38 5-52 0z"/><circle cx="22" cy="10" r="1.6"/><circle cx="44" cy="9" r="1.4"/>']
+];
+const M = {
+  peso:'Bajar de peso o mejorar mi cuerpo',
+  dig:'Inflamación, gases, colitis u otro tema digestivo',
+  glu:'Glucosa alta, resistencia a la insulina o diabetes',
+  sop:'SOP o temas hormonales',
+  lip:'Colesterol, triglicéridos o presión alta',
+  dep:'Rendimiento deportivo o ganar músculo',
+  gen:'Aprender a comer mejor',
+  otro:'Otra cosa'
+};
+const has = (a,k,v) => Array.isArray(a[k]) && a[k].includes(v);
+const anyOf = (a,k,vs) => vs.some(v => has(a,k,v));
+
+const DIG = [
+  {id:'sint',t:'scale',l:'¿Qué tan seguido te pasa esto?',s:'Síntomas',items:SINT,req:1},
+  {id:'bristol',t:'bristol',l:'¿Cómo es tu popó la mayoría de las veces?',s:'Bristol',h:'Sé que es raro, pero me ayuda muchísimo. Elige la que más se parezca.',req:1},
+  {id:'evac',t:'single',l:'¿Cada cuánto vas al baño (del 2)?',s:'Evacuaciones',opts:['Menos de 3 veces por semana','Cada 2 o 3 días','1 o 2 veces al día','3 o más veces al día'],req:1},
+  {id:'alarma',t:'multi',l:'¿Te ha pasado alguna de estas cosas?',s:'Señales de alarma',opts:['Sangre en la popó','Bajar de peso sin intentarlo','Despertarme en la noche por dolor o diarrea','Ninguna'],only:'Ninguna',req:1}
+];
+
+const FORMS = {
+  'primera-vez': {
+    head:'Formulario de primera vez',
+    title:'Antes de tu primera consulta',
+    lead:'Son unos 4 minutos y casi todo es tocar una opción. No hay respuestas buenas ni malas: entre más sincero seas, mejor te puedo ayudar.',
+    steps:[
+      {title:'Sobre ti',qs:[
+        {id:'nombre',t:'text',l:'¿Cómo te llamas?',s:'Nombre',ac:'name',req:1},
+        {id:'edad',t:'num',l:'¿Cuántos años tienes?',s:'Edad',u:'años',req:1},
+        {id:'sexo',t:'single',l:'Sexo',s:'Sexo',opts:['Mujer','Hombre','Prefiero no decir'],req:1},
+        {id:'ocupacion',t:'text',l:'¿A qué te dedicas?',s:'Ocupación',ph:'Ej. estudiante, oficina, trabajo en casa'},
+        {id:'medidas',t:'pair',l:'Peso y estatura aproximados',s:'Peso / estatura',h:'Si no lo sabes, déjalo en blanco: en consulta te mido.',f:[['peso','Peso','kg'],['talla','Estatura','cm']]}
+      ]},
+      {title:'¿Qué te trae a consulta?',qs:[
+        {id:'motivo',t:'multi',l:'¿En qué te gustaría que te ayude?',s:'Motivo',h:'Puedes elegir varias.',opts:Object.values(M),req:1},
+        {id:'motivootro',t:'text',l:'¿Qué otra cosa? Cuéntame',s:'Otro motivo',ph:'Escríbelo con tus palabras',when:a=>has(a,'motivo',M.otro),req:1},
+        {id:'meta',t:'area',l:'Si en 3 meses pudieras cambiar una sola cosa, ¿cuál sería?',s:'Meta',ph:'Ej. ya no sentirme inflamada después de comer'},
+        {id:'medico',t:'single',l:'¿Te mandó o te recomendó un médico?',s:'Referido por médico',opts:['No','Sí']},
+        {id:'medicoq',t:'text',l:'¿Qué médico o especialidad?',s:'Médico',when:a=>a.medico==='Sí'}
+      ]},
+      {title:'Tu salud',qs:[
+        {id:'dx',t:'multi',l:'¿Algún médico te ha dicho que tienes…?',s:'Diagnósticos',opts:['Diabetes','Prediabetes o resistencia a la insulina','Presión alta','Colesterol o triglicéridos altos','Hígado graso','Hipotiroidismo','SOP (ovario poliquístico)','Gastritis o reflujo','Colitis o colon irritable','Anemia','Ninguna','Otra'],only:'Ninguna',req:1},
+        {id:'dxotro',t:'text',l:'¿Qué otro diagnóstico?',s:'Otro diagnóstico',when:a=>has(a,'dx','Otra'),req:1},
+        {id:'meds',t:'area',l:'¿Tomas algún medicamento, vitamina o suplemento?',s:'Medicamentos y suplementos',ph:'Escribe el nombre, o “ninguno”'},
+        {id:'alergias',t:'text',l:'¿Eres alérgico o intolerante a algún alimento?',s:'Alergias / intolerancias',ph:'Ej. lactosa, nuez, o “ninguno”'},
+        {id:'emb',t:'single',l:'¿Estás en alguna de estas etapas?',s:'Etapa',opts:['Ninguna','Embarazada','Dando pecho','Buscando embarazo'],when:a=>a.sexo==='Mujer'},
+        {id:'labs',t:'single',l:'¿Tienes estudios de sangre recientes?',s:'Laboratorios',h:'Si tienes, mándamelos por WhatsApp o tráelos a la consulta.',opts:['Sí, de los últimos 3 meses','Sí, pero son más viejos','No tengo']}
+      ]},
+      {title:'Tu digestión',intro:'Como me contaste de temas digestivos, unas preguntas rápidas.',when:a=>has(a,'motivo',M.dig)||anyOf(a,'dx',['Gastritis o reflujo','Colitis o colon irritable']),qs:[
+        ...DIG,
+        {id:'malcae',t:'text',l:'¿Hay alimentos que sientas que te caen mal?',s:'Le caen mal',ph:'Ej. frijoles, lácteos, café'}
+      ]},
+      {title:'Peso y metabolismo',when:a=>anyOf(a,'motivo',[M.peso,M.glu,M.lip]),qs:[
+        {id:'pesoyr',t:'single',l:'En el último año, tu peso…',s:'Peso en el último año',opts:['Ha subido','Se ha mantenido','Ha bajado','No sé'],req:1},
+        {id:'dietas',t:'multi',l:'¿Qué has intentado antes?',s:'Intentos previos',opts:['Nunca he hecho dieta','Contar calorías','Ayuno intermitente','Keto','Medicamentos o inyecciones para bajar de peso','Otra dieta'],only:'Nunca he hecho dieta'},
+        {id:'dietaotra',t:'text',l:'¿Qué otra dieta hiciste?',s:'Otra dieta',when:a=>has(a,'dietas','Otra dieta'),req:1},
+        {id:'antojos',t:'single',l:'¿Qué tan seguido tienes antojos fuertes de algo dulce?',s:'Antojos de dulce',opts:['Casi nunca','A veces','Diario']},
+        {id:'sentado',t:'single',l:'¿Cuántas horas pasas sentado al día?',s:'Horas sentado',opts:['Menos de 4','De 4 a 8','Más de 8']}
+      ]},
+      {title:'Ciclo y hormonas',when:a=>a.sexo!=='Hombre'&&(has(a,'motivo',M.sop)||has(a,'dx','SOP (ovario poliquístico)')),qs:[
+        {id:'ciclo',t:'single',l:'¿Cómo es tu periodo?',s:'Ciclo',opts:['Regular (cada 21 a 35 días)','Irregular','Hace meses que no me baja','Uso anticonceptivos'],req:1},
+        {id:'sopsx',t:'multi',l:'¿Tienes alguna de estas?',s:'Síntomas',opts:['Acné','Vello en cara o cuerpo','Caída de cabello','Antojos fuertes','Mucho cansancio','Ninguna'],only:'Ninguna'}
+      ]},
+      {title:'Tu entrenamiento',when:a=>has(a,'motivo',M.dep),qs:[
+        {id:'deporte',t:'text',l:'¿Qué deporte o entrenamiento haces?',s:'Deporte',req:1},
+        {id:'depdias',t:'single',l:'¿Cuántos días a la semana?',s:'Días por semana',opts:['1 o 2','3 o 4','5 o más']},
+        {id:'depmeta',t:'text',l:'¿Tienes alguna competencia o meta en puerta?',s:'Meta deportiva'}
+      ]},
+      {title:'Tu día a día',intro:'Ya casi terminas.',qs:[
+        {id:'comidas',t:'single',l:'¿Cuántas veces comes al día?',s:'Comidas al día',opts:['1 o 2','3','4','5 o más'],req:1},
+        {id:'cocina',t:'single',l:'¿Quién prepara tu comida casi siempre?',s:'Quién cocina',opts:['Yo','Alguien de mi casa','Compro comida hecha']},
+        {id:'fuera',t:'single',l:'¿Cuántas veces a la semana comes fuera o pides a domicilio?',s:'Comidas fuera/semana',opts:['Casi nunca','1 o 2','3 a 5','Casi diario']},
+        {id:'agua',t:'single',l:'¿Cuánta agua natural tomas al día?',s:'Agua',h:'Un litro son unos 4 vasos.',opts:['Menos de 1 litro','1 a 2 litros','Más de 2 litros']},
+        {id:'azucar',t:'single',l:'¿Refrescos, jugos o bebidas endulzadas?',s:'Bebidas azucaradas',opts:['Casi nunca','Algunas veces por semana','Diario']},
+        {id:'alcohol',t:'single',l:'¿Tomas alcohol?',s:'Alcohol',opts:['No','De vez en cuando','Fines de semana','Varias veces por semana']},
+        {id:'ejercicio',t:'single',l:'¿Cuántos días a la semana haces ejercicio?',s:'Ejercicio',opts:['Ninguno','1 o 2','3 o 4','5 o más'],when:a=>!has(a,'motivo',M.dep)},
+        {id:'sueno',t:'single',l:'¿Cuántas horas duermes normalmente?',s:'Sueño',opts:['Menos de 6','6 a 7','7 a 9','Más de 9']},
+        {id:'estres',t:'single',l:'¿Cómo está tu nivel de estrés?',s:'Estrés',opts:['Bajo','Medio','Alto']},
+        {id:'relacion',t:'single',l:'¿Sientes culpa, ansiedad o que pierdes el control cuando comes?',s:'Culpa/ansiedad/control al comer',opts:['Nunca','A veces','Seguido']},
+        {id:'estilo',t:'single',l:'¿Llevas algún estilo de alimentación?',s:'Estilo',opts:['Como de todo','Vegetariano','Vegano','Otro']},
+        {id:'estilootro',t:'text',l:'¿Cuál?',s:'Otro estilo',ph:'Ej. sin gluten, pescetariano',when:a=>a.estilo==='Otro',req:1},
+        {id:'nogusta',t:'text',l:'¿Qué alimentos de plano no te gustan?',s:'No le gusta',ph:'Así no te los pongo en el plan'}
+      ]},
+      {title:'Último paso',qs:[
+        {id:'privacidad',t:'check',l:'Tu privacidad',s:'Aviso de privacidad',txt:'Acepto que Danna Bribiesca, nutrióloga, use esta información solo para mi atención nutricional. Mis datos son confidenciales, no se comparten con nadie sin mi permiso y puedo pedir que se corrijan o borren cuando quiera.',req:1}
+      ]}
+    ]
+  },
+  'seguimiento': {
+    head:'Formulario de seguimiento',
+    title:'¿Cómo te ha ido?',
+    lead:'Unos 2 minutos. Cuéntame cómo te has sentido desde nuestra última consulta.',
+    steps:[
+      {title:'Hola de nuevo',qs:[
+        {id:'nombre',t:'text',l:'¿Cómo te llamas?',s:'Nombre',ac:'name',req:1},
+        {id:'general',t:'single',l:'En general, desde la última consulta te sientes…',s:'En general',opts:['Mucho mejor','Un poco mejor','Igual','Peor'],req:1}
+      ]},
+      {title:'Tu digestión',intro:'Piensa en las últimas dos semanas.',qs:DIG},
+      {title:'Cómo te sientes',qs:[
+        {id:'energia',t:'single',l:'Tu energía durante el día',s:'Energía',opts:['Baja','Regular','Buena'],req:1},
+        {id:'suenoq',t:'single',l:'¿Cómo has dormido?',s:'Sueño',opts:['Mal','Regular','Bien'],req:1},
+        {id:'animo',t:'single',l:'¿Cómo ha estado tu ánimo?',s:'Ánimo',opts:['Bajo','Regular','Bien'],req:1},
+        {id:'comentario',t:'area',l:'¿Algo más que quieras que sepa antes de vernos?',s:'Comentarios',ph:'Un cambio, una duda, lo que sea'}
+      ]}
+    ]
+  }
+};
+
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let key = null, F = null, A = {}, step = 0, done = false;
+
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem('dbform-'+k) || 'null'); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem('dbform-'+k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem('dbform-'+k); } catch(e){} }
+};
+const save = () => key && store.set(key, {A, step});
+const vis = q => !q.when || q.when(A);
+const steps = () => F.steps.filter(vis);
+const findQ = id => { for (const s of F.steps) for (const q of s.qs) if (q.id === id) return q; };
+
+function qHTML(q){
+  const v = A[q.id], opt = q.req ? '' : ' <small>(opcional)</small>';
+  if (q.t === 'text' || q.t === 'num' || q.t === 'area') {
+    const field = q.t === 'area'
+      ? `<textarea id="${q.id}" data-q="${q.id}" placeholder="${esc(q.ph||'')}">${esc(v)}</textarea>`
+      : `<input id="${q.id}" data-q="${q.id}" type="${q.t==='num'?'number':'text'}" ${q.t==='num'?'inputmode="numeric" min="0"':''} autocomplete="${q.ac||'off'}" placeholder="${esc(q.ph||'')}" value="${esc(v)}">`;
+    return `<div class="q" id="w-${q.id}"><label class="lb" for="${q.id}">${q.l}${opt}</label>${q.h?`<p class="hint">${q.h}</p>`:''}${q.u?`<div class="unit">${field}<span>${q.u}</span></div>`:field}</div>`;
+  }
+  let inner = '';
+  if (q.t === 'pair') {
+    inner = `<div class="pair">${q.f.map(([id,lab,u]) => `<div><label for="${id}">${lab}</label><div class="unit"><input id="${id}" data-q="${id}" type="number" inputmode="decimal" min="0" value="${esc(A[id])}"><span>${u}</span></div></div>`).join('')}</div>`;
+  } else if (q.t === 'single' || q.t === 'multi') {
+    const ty = q.t === 'single' ? 'radio' : 'checkbox';
+    inner = `<div class="chips">${q.opts.map((o,i) => {
+      const on = q.t === 'single' ? v === o : has(A, q.id, o);
+      return `<label class="chip"><input type="${ty}" name="${q.id}" id="${q.id}-${i}" data-q="${q.id}" value="${esc(o)}"${on?' checked':''}><span>${esc(o)}</span></label>`;
+    }).join('')}</div>`;
+  } else if (q.t === 'scale') {
+    const cur = v || {};
+    inner = q.items.map((it,j) => `<div class="srow"><span>${it}</span><div class="seg" role="radiogroup" aria-label="${esc(it)}">${SCALE.map((o,k) =>
+      `<label><input type="radio" name="${q.id}-${j}" id="${q.id}-${j}-${k}" data-q="${q.id}" data-i="${j}" value="${o}"${cur[it]===o?' checked':''}><span>${o}</span></label>`).join('')}</div></div>`).join('');
+  } else if (q.t === 'bristol') {
+    inner = `<div class="bri">${BRISTOL.map(([d,svg],i) =>
+      `<label><input type="radio" name="${q.id}" id="${q.id}-${i}" data-q="${q.id}" value="${i+1}"${String(v)===String(i+1)?' checked':''}><span><svg viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg}</svg><span><b>Tipo ${i+1}</b>${d}</span></span></label>`).join('')}</div>`;
+  } else if (q.t === 'check') {
+    inner = `<label class="consent"><input type="checkbox" id="${q.id}" data-q="${q.id}"${v?' checked':''}><span>${q.txt}</span></label><p class="note">Este formulario no guarda tus respuestas en internet. Solo me llegan cuando tú las envías por WhatsApp.</p>`;
+  }
+  return `<fieldset class="q" id="w-${q.id}"><legend>${q.l}${opt}</legend>${q.h?`<p class="hint">${q.h}</p>`:''}${inner}</fieldset>`;
+}
+
+function render(focusId){
+  if (!F) return chooser();
+  document.getElementById('title').textContent = F.title;
+  document.getElementById('lead').textContent = F.lead;
+  if (done) return finish();
+  const S = steps(); if (step >= S.length) step = S.length - 1;
+  const s = S[step], last = step === S.length - 1;
+  app.innerHTML = `
+    <div class="prog"><span>Paso ${step+1} de ${S.length}</span><span>${Math.round(step/S.length*100)}%</span></div>
+    <div class="bar"><i style="width:${Math.max(4, step/S.length*100)}%"></i></div>
+    <form class="step" id="f" novalidate>
+      <h2>${s.title}</h2>${s.intro?`<p class="intro">${s.intro}</p>`:''}
+      ${s.qs.filter(vis).map(qHTML).join('')}
+      <div class="nav">${step>0?'<button type="button" class="btn g" id="back">Atrás</button>':''}<button type="submit" class="btn p">${last?'Terminar':'Siguiente'}</button></div>
+    </form>`;
+  if (focusId) { const el = document.getElementById(focusId); if (el) el.focus({preventScroll:true}); }
+}
+
+function chooser(){
+  document.getElementById('title').textContent = 'Antes de tu consulta';
+  document.getElementById('lead').textContent = 'Cuéntame un poco de ti para aprovechar mejor nuestro tiempo juntos. Elige tu caso:';
+  app.innerHTML = `<nav class="pick">
+    <a href="#primera-vez"><b>Es mi primera consulta</b><small>Unos 4 minutos</small><i aria-hidden="true">→</i></a>
+    <a href="#seguimiento"><b>Ya soy paciente</b><small>Seguimiento · unos 2 minutos</small><i aria-hidden="true">→</i></a>
+  </nav>`;
+}
+
+function fmt(q){
+  const v = A[q.id];
+  if (q.t === 'pair') return q.f.map(([id,lab,u]) => A[id] ? `${A[id]} ${u}` : '').filter(Boolean).join(' / ');
+  if (q.t === 'scale') return v ? q.items.filter(it => v[it]).map(it => `\n   - ${it}: ${v[it]}`).join('') : '';
+  if (q.t === 'bristol') return v ? `Tipo ${v} (${BRISTOL[v-1][0].toLowerCase()})` : '';
+  if (q.t === 'check') return v ? 'Aceptado' : '';
+  if (Array.isArray(v)) return v.join(', ');
+  return v ? String(v).trim() + (q.u ? ' ' + q.u : '') : '';
+}
+
+function summary(){
+  const d = new Date().toLocaleDateString('es-MX', {day:'numeric', month:'long', year:'numeric'});
+  const out = [`*${F.head}*`, `${(A.nombre||'').trim()} · ${d}`];
+  for (const s of steps()) {
+    const lines = s.qs.filter(vis).filter(q => q.id !== 'nombre').map(q => { const v = fmt(q); return v ? `• ${q.s}: ${v}` : ''; }).filter(Boolean);
+    if (lines.length) out.push('', `*${s.title}*`, ...lines);
+  }
+  return out.join('\n');
+}
+
+function finish(){
+  const txt = summary();
+  const href = `https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;
+  app.innerHTML = `<section class="step">
+    <h2>¡Listo, gracias!</h2>
+    <p class="intro">Toca el botón verde: se abrirá WhatsApp con tus respuestas ya escritas${WA ? '' : '. Elige el chat de Danna'} y solo dale enviar.</p>
+    <div class="acts"><a class="btn w" id="send" href="${esc(href)}" target="_blank" rel="noopener">Enviar por WhatsApp</a><button type="button" class="btn g" id="copy">Copiar respuestas</button><button type="button" class="btn g" id="edit">Corregir algo</button></div>
+    <p id="status" class="ok" aria-live="polite"></p>
+    <pre class="msg">${esc(txt)}</pre>
+  </section>`;
+}
+
+function validate(){
+  const s = steps()[step]; let first = null;
+  for (const q of s.qs.filter(vis)) {
+    if (!q.req) continue;
+    const v = A[q.id];
+    const ok = q.t === 'multi' ? Array.isArray(v) && v.length
+      : q.t === 'scale' ? v && q.items.every(it => v[it])
+      : q.t === 'check' ? v === true
+      : v !== undefined && String(v).trim() !== '';
+    const w = document.getElementById('w-' + q.id);
+    w.classList.toggle('err', !ok);
+    if (!ok && !first) first = w;
+  }
+  if (first) first.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'center'});
+  return !first;
+}
+
+app.addEventListener('input', e => {
+  const el = e.target, id = el.dataset.q;
+  if (!id || !(el.type === 'text' || el.type === 'number' || el.tagName === 'TEXTAREA')) return;
+  A[id] = el.value; save();
+  const w = el.closest('.q'); if (w && el.value.trim()) w.classList.remove('err');
+});
+
+app.addEventListener('change', e => {
+  const el = e.target, id = el.dataset.q;
+  if (!id || !(el.type === 'radio' || el.type === 'checkbox')) return;
+  const q = findQ(id);
+  if (q.t === 'multi') {
+    let vals = [...app.querySelectorAll(`input[name="${id}"]:checked`)].map(x => x.value);
+    if (q.only) vals = el.checked && el.value === q.only ? [q.only] : vals.filter(x => x !== q.only);
+    A[id] = vals;
+  } else if (q.t === 'scale') {
+    A[id] = Object.assign({}, A[id], {[q.items[+el.dataset.i]]: el.value});
+  } else if (q.t === 'check') {
+    A[id] = el.checked;
+  } else {
+    A[id] = el.value;
+  }
+  save();
+  const w = document.getElementById('w-' + id), y = scrollY;
+  const keepErr = w && w.classList.contains('err') && q.t === 'scale' && !q.items.every(it => A[id][it]);
+  render(el.id); scrollTo(0, y);
+  if (keepErr) document.getElementById('w-' + id).classList.add('err');
+});
+
+app.addEventListener('submit', e => {
+  e.preventDefault();
+  if (!validate()) return;
+  if (step < steps().length - 1) step++; else done = true;
+  save(); render(); scrollTo(0, 0);
+});
+
+app.addEventListener('click', e => {
+  const t = e.target.closest('button,a'); if (!t) return;
+  if (t.id === 'back') { step--; save(); render(); scrollTo(0, 0); }
+  if (t.id === 'edit') { done = false; render(); scrollTo(0, 0); }
+  if (t.id === 'send') { store.del(key); document.getElementById('status').textContent = 'Se abrió WhatsApp. Si no se abrió, usa “Copiar respuestas” y pégalas en el chat.'; }
+  if (t.id === 'copy') {
+    navigator.clipboard.writeText(summary())
+      .then(() => { document.getElementById('status').textContent = 'Copiado. Pégalo en el chat de WhatsApp con Danna.'; })
+      .catch(() => { document.getElementById('status').textContent = 'No se pudo copiar: selecciona el texto de abajo y cópialo.'; });
+  }
+});
+
+function route(){
+  const h = location.hash.slice(1);
+  key = FORMS[h] ? h : null; F = key ? FORMS[key] : null; done = false;
+  const saved = key && store.get(key);
+  A = saved ? saved.A || {} : {}; step = saved ? saved.step || 0 : 0;
+  render(); scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+window.claude?.hot?.snapshot?.(() => ({key, A, step, done}));
+const boot = d => { if (d && d.key && FORMS[d.key] && location.hash.slice(1) === d.key) { key = d.key; F = FORMS[key]; A = d.A || {}; step = d.step || 0; done = !!d.done; render(); } else route(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
